@@ -1,0 +1,35 @@
+{
+  "summary": "First-round full backend + frontend testing for ConceptMarket Finnish landing site. 10/10 pytest backend tests passed and 12/12 frontend UI flows verified via Playwright (landing load, hero, navigation, marketplace grid with 13 ideas, easy/high/all filters, hero CTA scroll, buy modal open+submit+close, newsletter signup, pricing tier CTAs incl. modal open for high tier).",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_conceptmarket.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "server.py uses deprecated FastAPI @app.on_event hooks - consider migrating to lifespan context manager.",
+    "Newsletter idempotency relies on find_one without a unique MongoDB index on email - add a unique index to prevent race-condition duplicates under concurrent signups.",
+    "CORS_ORIGINS default is '*' with allow_credentials=True which browsers reject; in production set explicit origins.",
+    "No rate-limiting on /api/newsletter and /api/contact - public endpoints susceptible to abuse.",
+    "Pricing.jsx: 'high' tier uses href=null path (button), but Pricing-cta-high needs scroll_into_view for reliable click in viewports where it is below the fold - functional but could affect e2e reliability."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_conceptmarket.py (created)",
+    "/app/test_reports/pytest/pytest_results.xml (generated)"
+  ],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "test_credentials": "N/A - no auth in app",
+  "seed_data_creation": "Backend seeds 13 ideas on startup if collection empty. Test created several TEST_ newsletter/contact records (not cleaned up - app has no DELETE endpoints).",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend test file at /app/backend/tests/test_conceptmarket.py covers root, ideas list/filter/get-by-id/404, newsletter (valid+duplicate+invalid), contact (valid+invalid). All endpoints prefixed /api. Frontend uses REACT_APP_BACKEND_URL. data-testids verified: landing-page, main-navigation, hero-headline, hero-cta-browse, marketplace-grid, filter-all/easy/high, idea-card-{slug}, buy-button-{slug}, buy-modal, buy-name/email/message/submit, buy-modal-close, newsletter-form/email-input/submit, pricing-tier-easy/high, pricing-cta-easy (href=#markkinapaikka) and pricing-cta-high (opens modal with title 'Hinnoittelu-kysely'). Counts: 13 total ideas, 4 easy, 9 high.",
+  "rca_of_the_issue": "No issues found. Initial Playwright pricing-cta-high test failed once due to viewport scroll position (page had scrolled to footer after newsletter test); after explicit scroll_into_view, the click correctly opens the buy-modal."
+}
