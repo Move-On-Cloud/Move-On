@@ -103,3 +103,88 @@ def test_contact_submit():
 def test_contact_invalid_email():
     r = requests.post(f"{API}/contact", json={"name": "X", "email": "bad", "message": ""})
     assert r.status_code == 422
+
+
+# ---------- Ideas: new fields & slug endpoint ----------
+def test_ideas_have_preview_and_download_url():
+    r = requests.get(f"{API}/ideas")
+    assert r.status_code == 200
+    data = r.json()
+    assert len(data) == 13, f"Expected exactly 13 ideas, got {len(data)}"
+    for i in data:
+        assert "download_url" in i
+        assert "preview" in i
+        assert isinstance(i["preview"], dict)
+        for k in ("tagline", "hero_image", "highlights", "stack"):
+            assert k in i["preview"], f"preview missing {k} for {i['slug']}"
+        assert isinstance(i["preview"]["highlights"], list)
+        assert isinstance(i["preview"]["stack"], list)
+
+
+def test_get_idea_by_slug_valid():
+    r = requests.get(f"{API}/ideas/slug/drop-servicing-toimisto")
+    assert r.status_code == 200
+    d = r.json()
+    assert d["slug"] == "drop-servicing-toimisto"
+    assert d["title"] == "Drop-servicing -toimisto"
+    assert "preview" in d
+
+
+def test_get_idea_by_slug_invalid():
+    r = requests.get(f"{API}/ideas/slug/this-does-not-exist-xyz")
+    assert r.status_code == 404
+
+
+# ---------- Stripe Checkout ----------
+def test_checkout_session_valid():
+    ideas = requests.get(f"{API}/ideas").json()
+    idea = ideas[0]
+    payload = {
+        "idea_id": idea["id"],
+        "origin_url": BASE_URL,
+        "customer_email": "TEST_buyer@example.com",
+        "customer_name": "TEST Buyer",
+    }
+    r = requests.post(f"{API}/checkout/session", json=payload)
+    assert r.status_code == 200, r.text
+    d = r.json()
+    assert "url" in d and d["url"].startswith("https://checkout.stripe.com"), d
+    assert "session_id" in d and d["session_id"]
+
+    # Verify status endpoint
+    sid = d["session_id"]
+    s = requests.get(f"{API}/checkout/status/{sid}")
+    assert s.status_code == 200, s.text
+    sd = s.json()
+    assert sd["session_id"] == sid
+    assert sd["payment_status"] in ("unpaid", "no_payment_required", "paid")
+    assert sd["status"] in ("open", "complete", "expired")
+    assert sd["currency"] == "eur"
+    assert sd["amount"] == float(idea["price"])
+    assert sd["idea_title"] == idea["title"]
+    assert "customer_email" in sd
+
+
+def test_checkout_session_invalid_idea():
+    payload = {
+        "idea_id": str(uuid.uuid4()),
+        "origin_url": BASE_URL,
+    }
+    r = requests.post(f"{API}/checkout/session", json=payload)
+    assert r.status_code == 404
+
+
+def test_checkout_status_unknown_session():
+    r = requests.get(f"{API}/checkout/status/cs_test_unknown_{uuid.uuid4().hex[:8]}")
+    assert r.status_code == 404
+
+
+# ---------- Stripe Webhook ----------
+def test_stripe_webhook_invalid_signature():
+    r = requests.post(
+        f"{API}/webhook/stripe",
+        data=b'{"type":"checkout.session.completed"}',
+        headers={"Stripe-Signature": "t=0,v1=invalid", "Content-Type": "application/json"},
+    )
+    # Invalid signature should return 400 (per the route's handler)
+    assert r.status_code == 400

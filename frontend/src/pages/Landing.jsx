@@ -5,13 +5,13 @@ import HowItWorks from "@/components/site/HowItWorks";
 import Marketplace from "@/components/site/Marketplace";
 import Pricing from "@/components/site/Pricing";
 import Footer from "@/components/site/Footer";
-import BuyModal from "@/components/site/BuyModal";
+import ContactModal from "@/components/site/ContactModal";
 import { fetchIdeas } from "@/lib/api";
 
 export default function Landing() {
   const [ideas, setIdeas] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [selectedIdea, setSelectedIdea] = useState(null);
+  const [contactOpen, setContactOpen] = useState(false);
 
   useEffect(() => {
     fetchIdeas()
@@ -22,13 +22,13 @@ export default function Landing() {
 
   return (
     <div data-testid="landing-page" className="bg-slate-950 text-slate-50">
-      <Navigation onOpenBuy={() => setSelectedIdea({ title: "Yhteydenotto" })} />
+      <Navigation />
       <Hero />
       <HowItWorks />
-      <Marketplace ideas={ideas} loading={loading} onBuy={(idea) => setSelectedIdea(idea)} />
-      <Pricing onContact={() => setSelectedIdea({ title: "Hinnoittelu-kysely" })} />
+      <Marketplace ideas={ideas} loading={loading} />
+      <Pricing onContact={() => setContactOpen(true)} />
       <Footer />
-      <BuyModal idea={selectedIdea} open={!!selectedIdea} onClose={() => setSelectedIdea(null)} />
+      <ContactModal open={contactOpen} onClose={() => setContactOpen(false)} subject="Hinnoittelu-kysely" />
     </div>
   );
 }

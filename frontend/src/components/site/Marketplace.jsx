@@ -7,7 +7,7 @@ const FILTERS = [
   { key: "high", label: "Korkea Potentiaali" },
 ];
 
-export default function Marketplace({ ideas, loading, onBuy }) {
+export default function Marketplace({ ideas, loading }) {
   const [filter, setFilter] = useState("all");
 
   const visible = useMemo(() => {
@@ -81,7 +81,7 @@ export default function Marketplace({ ideas, loading, onBuy }) {
             className="mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
           >
             {visible.map((idea) => (
-              <IdeaCard key={idea.id} idea={idea} onBuy={() => onBuy(idea)} />
+              <IdeaCard key={idea.id} idea={idea} />
             ))}
           </div>
         )}

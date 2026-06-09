@@ -1,0 +1,41 @@
+{
+  "summary": "Second-iteration full backend+frontend testing for ConceptMarket with live Stripe checkout (sk_test_emergent), Resend email helper (RESEND_API_KEY empty, logs warning, no crash), idea detail pages (/idea/:slug), and /thank-you polling. 17/17 pytest backend tests passed including new endpoints (slug lookup, preview/download_url fields, /api/checkout/session, /api/checkout/status/{id}, /api/webhook/stripe with invalid signature->400). All required frontend flows verified via Playwright: landing -> idea detail navigation, idea-detail-page with preview-mockup, sticky buy-now-button -> checkout-modal -> POST /api/checkout/session -> redirect to live https://checkout.stripe.com (verified by landing on real Stripe Checkout page showing €50.00), ThankYou page polling with pending state, ContactModal opened from pricing-cta-high and submitted (POST /api/contact returned ok), newsletter signup with success toast 'Viestisi on vastaanotettu!', main-navigation present on all routes.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_conceptmarket.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "(optional) Review the noted code-quality items below; none are blockers."
+  ],
+  "critical_code_review_comments": [
+    "server.py: get_stripe() builds webhook_url from http_request.base_url which is the internal upstream host (e.g. 0.0.0.0:8001) in some deployments; consider using FRONTEND_URL or an explicit public WEBHOOK_BASE_URL env var so Stripe webhooks can actually reach the API.",
+    "server.py: still uses deprecated FastAPI @app.on_event hooks - migrate to lifespan context manager.",
+    "server.py: payment_transactions has no unique index on session_id - add one to prevent duplicate inserts under retry/race conditions.",
+    "server.py: /api/checkout/status updates DB on every poll - acceptable but consider short-circuiting once status='complete' to reduce Stripe API calls; current MAX_ATTEMPTS=12 client polling is fine.",
+    "server.py: send_email_async swallows errors silently with logger.warning when RESEND_API_KEY empty - correct as specified, but consider also recording email_sent=False+last_email_error on the transaction for observability.",
+    "IdeaDetail.jsx: 'browser-chrome' div was missing data-testid (the prompt requested this); added by testing agent.",
+    "CORS_ORIGINS default '*' with allow_credentials=True is browser-rejected; set explicit origins in production.",
+    "No rate-limiting on /api/newsletter, /api/contact, /api/checkout/session - public endpoints susceptible to abuse, especially checkout/session which creates real Stripe sessions."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_conceptmarket.py (added 7 new tests: preview+download_url fields, slug endpoint valid/invalid, checkout session valid+invalid+status, webhook invalid signature)",
+    "/app/frontend/src/pages/IdeaDetail.jsx (added data-testid='browser-chrome' to satisfy spec)",
+    "/app/test_reports/pytest/pytest_results.xml (regenerated)"
+  ],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "test_credentials": "N/A - no auth in app. Stripe key sk_test_emergent confirmed live (Stripe Checkout reachable). RESEND_API_KEY intentionally empty - emails are skipped with warning log, no 500s on /api/newsletter, /api/contact, /api/checkout/status as specified.",
+  "seed_data_creation": "Backend seeds 13 ideas on startup and now reseeds if existing docs lack 'preview' field. Verified count=13 and all docs have preview{tagline,hero_image,highlights,stack} and download_url. Tests created TEST_ prefixed newsletter/contact/payment_transactions records (cleanup TODO once a delete endpoint exists).",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend: 17 pytest tests at /app/backend/tests/test_conceptmarket.py - covers root, ideas (list/filter/by-id/by-slug/404), newsletter, contact, checkout/session (valid+invalid idea_id), checkout/status (valid+unknown session 404), webhook invalid signature. Note: request mentions slug 'launch-pad-252' but that is the deployment subdomain; actual seeded slugs include drop-servicing-toimisto, mikro-saas-kuitti-skanneri, niche-verkkokauppa-saunatuotteet etc. (13 total). Tests use drop-servicing-toimisto. Frontend testids verified: landing-page, main-navigation (on /, /idea/:slug, /thank-you), view-idea-{slug}, idea-detail-page, idea-title, preview-mockup, browser-chrome (added), buy-now-button, checkout-modal, checkout-name, checkout-email, checkout-submit, thank-you-page, thank-you-pending, thank-you-success, thank-you-error, contact-modal, contact-name, contact-email, contact-message, contact-submit, pricing-cta-high, newsletter-email-input, newsletter-submit. Stripe redirect confirmed working via window.location.href -> https://checkout.stripe.com/c/pay/... with correct amount €50.00.",
+  "rca_of_the_issue": "No bugs found. One spec-vs-impl mismatch: data-testid='browser-chrome' was specified but missing on the chrome div inside preview-mockup; testing agent added it (single attribute addition, no logic change)."
+}

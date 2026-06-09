@@ -1,4 +1,5 @@
 import { TrendingUp, Tag, Gauge, ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const difficultyColor = {
   Helppo: "text-green-400 bg-green-400/10 border-green-400/20",
@@ -6,7 +7,7 @@ const difficultyColor = {
   Vaativa: "text-amber-300 bg-amber-500/10 border-amber-500/20",
 };
 
-export default function IdeaCard({ idea, onBuy }) {
+export default function IdeaCard({ idea }) {
   const accent = idea.accent === "blue" ? "blue" : "green";
   const accentClasses =
     accent === "blue"
@@ -54,14 +55,14 @@ export default function IdeaCard({ idea, onBuy }) {
           <div className="text-xs uppercase tracking-widest text-slate-500">Hinta</div>
           <div className={`mt-1 text-3xl font-black ${priceColor}`}>{idea.price} €</div>
         </div>
-        <button
-          data-testid={`buy-button-${idea.slug}`}
-          onClick={onBuy}
+        <Link
+          to={`/idea/${idea.slug}`}
+          data-testid={`view-idea-${idea.slug}`}
           className="group/btn inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white text-slate-950 text-sm font-bold hover:bg-green-300 transition-colors"
         >
-          Osta konsepti
+          Katso lisää
           <ArrowRight size={14} className="group-hover/btn:translate-x-0.5 transition-transform" />
-        </button>
+        </Link>
       </div>
     </article>
   );
