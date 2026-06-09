@@ -1,0 +1,145 @@
+{
+  "theme": "dark",
+  "archetype": "7 (Electric & Neon) / 4 (Swiss & High-Contrast)",
+  "brand": {
+    "name": "ConceptMarket",
+    "tone": "Trustworthy, Modern, High-tech, Action-oriented",
+    "language": "fi"
+  },
+  "colors": {
+    "background": "#020617",
+    "surface": "#0F172A",
+    "surface_glass": "rgba(15, 23, 42, 0.6)",
+    "border": "#1E293B",
+    "primary": "#4ADE80",
+    "primary_hover": "#22C55E",
+    "secondary": "#3B82F6",
+    "text": {
+      "primary": "#F8FAFC",
+      "secondary": "#94A3B8",
+      "muted": "#64748B"
+    }
+  },
+  "typography": {
+    "font_families": {
+      "heading": "Outfit, sans-serif",
+      "body": "Manrope, sans-serif",
+      "mono": "JetBrains Mono, monospace"
+    },
+    "scale": {
+      "h1": "text-5xl sm:text-6xl lg:text-7xl tracking-tighter font-black",
+      "h2": "text-3xl sm:text-4xl tracking-tight font-bold",
+      "h3": "text-xl sm:text-2xl font-bold tracking-tight",
+      "body": "text-base leading-relaxed",
+      "small": "text-sm uppercase tracking-[0.2em]"
+    }
+  },
+  "spacing_and_layout": {
+    "container": "max-w-7xl mx-auto px-6 lg:px-8",
+    "section": "py-24 sm:py-32",
+    "grid": {
+      "marketplace": "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8",
+      "how_it_works": "grid grid-cols-1 md:grid-cols-3 gap-12"
+    },
+    "borderRadius": {
+      "card": "rounded-2xl",
+      "button": "rounded-full"
+    }
+  },
+  "components": {
+    "navigation": {
+      "style": "Crystal Glassmorphism",
+      "classes": "fixed top-0 w-full z-50 bg-slate-950/60 backdrop-blur-xl border-b border-slate-800",
+      "test_id": "main-navigation"
+    },
+    "hero": {
+      "overlay": "bg-gradient-to-b from-slate-950/80 via-slate-950/60 to-slate-950",
+      "alignment": "text-center md:text-left optical-alignment"
+    },
+    "card": {
+      "style": "Neumorphism/Tactile with 1px border",
+      "classes": "bg-slate-900 border border-slate-800 rounded-2xl p-8 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_0_20px_rgba(74,222,128,0.1)] hover:border-green-400/30",
+      "test_id_prefix": "idea-card"
+    },
+    "button_primary": {
+      "classes": "bg-green-400 text-slate-950 font-bold px-8 py-4 rounded-full hover:bg-green-300 transition-colors duration-200 inline-flex items-center justify-center",
+      "test_id_prefix": "cta-button"
+    },
+    "badge": {
+      "classes": "inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20 uppercase tracking-widest"
+    }
+  },
+  "motion": {
+    "hover": "transition-all duration-300 ease-out",
+    "fade_in": "animate-in fade-in slide-in-from-bottom-8 duration-700"
+  },
+  "content": {
+    "hero": {
+      "headline": "Osta valmis bisnesidea ja käynnistä yrityksesi tänään.",
+      "subheadline": "Me teemme taustatutkimuksen, validoimme markkinan ja rakennamme valmiin verkkosivupohjan. Sinun tarvitsee vain aloittaa myynti.",
+      "cta": "Selaa ideoita"
+    },
+    "how_it_works": {
+      "title": "Miten se toimii",
+      "steps": [
+        {
+          "number": "01",
+          "title": "Valitse idea",
+          "description": "Selaa kuratoitua valikoimaa ja löydä omiin vahvuuksiisi sopiva konsepti."
+        },
+        {
+          "number": "02",
+          "title": "Hanki paketti",
+          "description": "Saat brändäyksen, verkkosivupohjan ja toimintasuunnitelman heti käyttöösi."
+        },
+        {
+          "number": "03",
+          "title": "Launchaa",
+          "description": "Julkaise sivusto, aloita markkinointi ja hanki ensimmäiset asiakkaasi."
+        }
+      ]
+    },
+    "marketplace": {
+      "title": "Ideamarkkinapaikka",
+      "buy_cta": "Osta konsepti"
+    },
+    "pricing": {
+      "title": "Hinnoittelu",
+      "tiers": [
+        {
+          "name": "Helpot & Nopeat",
+          "price": "50€",
+          "description": "Nopeasti käynnistettävät sivutoimiset ideat."
+        },
+        {
+          "name": "Korkea Potentiaali",
+          "price": "149€ - 249€",
+          "description": "Skaalattavat ja isomman tuoton liiketoimintamallit."
+        }
+      ]
+    }
+  },
+  "images": {
+    "hero_background": {
+      "url": "https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=2000&auto=format&fit=crop",
+      "description": "Abstract tech glowing lines"
+    },
+    "how_it_works": {
+      "url": "https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=1000&auto=format&fit=crop",
+      "description": "Startup team working collaboratively"
+    }
+  },
+  "instructions_to_main_agent": [
+    "Install and use Outfit font for headings and Manrope for body text. DO NOT use Inter.",
+    "Install and use @phosphor-icons/react for all icons.",
+    "Dark mode is mandatory. Use the specified Slate/Neon Green color palette.",
+    "Implement 'Crystal Glass' effect (backdrop-blur-xl bg-slate-950/60) for the sticky navigation.",
+    "Marketplace cards must use the specified Neumorphism/Tactile style with neon border hover glow.",
+    "Price tags and difficulty badges should use the secondary 'Electric Blue' styling to stand out against the dark cards.",
+    "Include data-testid attributes on all interactive elements as per the testing rules.",
+    "Ensure generous whitespace, using py-24 or py-32 for section padding.",
+    "The Hero section should have massive visual impact with text-5xl to text-7xl for H1.",
+    "Implement a massive Newsletter subscription section in the footer.",
+    "Generate at least 12 business idea cards in the marketplace grid using the Finnish language."
+  ]
+}
