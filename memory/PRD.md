@@ -1,55 +1,41 @@
 # ConceptMarket – PRD
 
 ## Original Problem Statement
-Rakenna moderni, luotettava ja dynaaminen SaaS-tyylinen verkkosivusto yritykselle, joka myy valmiita bisnesideoita ja niihin räätälöityjä verkkosivupohjia startup-yrittäjille ja sivutoimisille yrittäjille. Brändi: ConceptMarket. Kieli: suomi.
+SaaS-tyylinen sivusto, joka myy valmiita bisnesideoita + verkkosivupohjia (suomeksi). Iteraatio 2: siirto demosta täysin toimivaan live-tilaan (Stripe + Resend + yksittäiset ideasivut).
 
 ## User Choices
 - Brand: **ConceptMarket**
-- Payment: No real payment – contact/buy modal only
-- Newsletter: Stored in MongoDB
-- 12+ idea cards
-- No admin panel
+- Payments: **Stripe** (Emergent test key `sk_test_emergent`)
+- Email: **Resend** (avaimen lisäys käyttäjältä myöhemmin; siihen asti graceful skip)
+- Sender: `onboarding@resend.dev` (placeholder)
+- Product delivery: **PDF download link** (in confirmation email)
+- 12+ ideas, no admin panel
 
 ## Architecture
-- **Frontend**: React 19 + Tailwind + Sonner toasts + lucide-react icons. Single landing page with sections.
-- **Backend**: FastAPI + MongoDB (motor). REST endpoints prefixed `/api`. Seed of 13 Finnish business ideas on startup.
-- **Design tokens**: dark slate-950 background, neon green-400 primary, electric blue-500 secondary, Outfit/Manrope fonts.
-
-## User Personas
-- Sivutoiminen yrittäjä etsii nopeasti käynnistettävää konseptia (50 €).
-- Vakavampi yrittäjä etsii skaalautuvaa SaaS/marketplace-mallia (100–250 €).
-
-## Core Requirements
-- Hero with headline + CTA → marketplace
-- 3-step "How it works"
-- Marketplace grid with filters (Kaikki / Helpot / Korkea potentiaali)
-- Idea cards: category, difficulty, revenue potential, price, "Osta konsepti" → modal
-- Pricing tiers section (Easy / High)
-- Footer with newsletter form + contact + socials
+- **Frontend**: React 19 + Tailwind + react-router-dom + sonner. Sivut: `/`, `/idea/:slug`, `/thank-you`.
+- **Backend**: FastAPI + MongoDB (motor). Resend via `asyncio.to_thread`. Stripe via `emergentintegrations.payments.stripe`.
+- **Collections**: `ideas`, `newsletter`, `contact_requests`, `payment_transactions`.
 
 ## Implemented (2026-02)
-- [x] Backend: /api/ideas (list+filter), /api/ideas/{id}, /api/newsletter, /api/contact
-- [x] 13 seeded ideas across categories (Palvelut, SaaS, Verkkokauppa, Media, Koulutus, Marketplace, Sisältö)
-- [x] Sticky glassmorphism navigation
-- [x] Hero with stats strip + dual CTA
-- [x] How it works (3 steps)
-- [x] Marketplace grid with live filters
-- [x] Idea cards with neon hover glow
-- [x] Pricing tiers (Easy 50€ / High 100-250€)
-- [x] Newsletter signup form (footer) with toast feedback
-- [x] Buy/contact modal (esc/backdrop close, form submission)
-- [x] Testing: 10/10 backend pytest, 12/12 frontend Playwright
+### Iteration 1
+- [x] Hero, How it works, Marketplace (13 ideas), Pricing, Footer + newsletter
+- [x] Buy/contact modal, sticky glassmorphism nav
 
-## Backlog (P1)
-- Stripe real-payment integration
-- Idea detail page (deep link `/idea/:slug`)
-- Featured/sale tags on cards
-- Newsletter unsubscribe link
-- Admin dashboard for ideas CRUD
+### Iteration 2 (Live mode)
+- [x] **Stripe Checkout**: `/api/checkout/session` (server-defined amount), `/api/checkout/status/{id}` (polling), `/api/webhook/stripe` (signature verified)
+- [x] `payment_transactions` collection with idempotent `email_sent` flag (no double-send)
+- [x] **Resend** email helper: order confirmation (+ PDF link), newsletter welcome, contact ack
+- [x] **Individual Idea pages** `/idea/:slug` with sticky buy card + browser-chrome mockup preview (hero image, tagline, sections, tech stack)
+- [x] **Thank-you page** `/thank-you?session_id=...` with polling (12 attempts × 2.5s), success/expired/error states
+- [x] Cards now navigate to detail page ("Katso lisää"); detail page has "Osta heti" → CheckoutModal → Stripe redirect
+- [x] Newsletter & contact forms send real Resend emails when key configured
+- [x] 17/17 backend pytest + Playwright frontend tests pass; Stripe redirect verified to live `checkout.stripe.com`
 
-## Backlog (P2)
-- Reviews/testimonials section
-- Blog/case studies
-- Multilingual (EN)
-- Rate limiting on public endpoints
-- Unique MongoDB index on `newsletter.email`
+## Backlog
+- Add `RESEND_API_KEY` and verify production domain `conceptmarket.fi`
+- Webhook URL: use explicit `WEBHOOK_BASE_URL` env var for Stripe deliverability
+- Unique MongoDB index on `payment_transactions.session_id`
+- Rate-limiting on public endpoints
+- Migrate to FastAPI lifespan handlers (deprecation)
+- Admin dashboard (orders, newsletter list)
+- Order history / receipt download page for customers
